@@ -209,6 +209,12 @@ public class AuthService {
 
     @Transactional
     public void resetPassword(ResetPasswordRequest request){
+
+        System.out.println("========== RESET PASSWORD DEBUG ==========");
+        System.out.println("Token received = [" + request.getToken() + "]");
+        System.out.println("Token length = " + (request.getToken() == null ?
+                "NULL" : request.getToken().length()));
+
         Optional<User> optionalUser= userRepository
                 .findByResetPasswordToken(request.getToken());
 
