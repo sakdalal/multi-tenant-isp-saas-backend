@@ -87,6 +87,10 @@ public class SecurityConfig {
                         .requestMatchers("/users/profile")
                         .authenticated()
                         .requestMatchers(
+                                "/actuator/health",
+                                "/actuator/health/**"
+                        ).permitAll()
+                        .requestMatchers(
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**"
                         ).permitAll()
