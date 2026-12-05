@@ -22,7 +22,9 @@ public class TenantFilter extends OncePerRequestFilter {
                 || path.startsWith("/v3/api-docs")
                 || path.startsWith("/auth/")
                 || path.equals("/company")
-                || path.startsWith("/company/");
+                || path.startsWith("/company/")
+                || path.equals("/actuator/health")
+                || path.startsWith("/actuator/health/");
     }
 
     @Override
