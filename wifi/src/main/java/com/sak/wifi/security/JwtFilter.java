@@ -44,7 +44,10 @@ public class JwtFilter extends OncePerRequestFilter {
             filterChain.doFilter(request,response);
             return;
         }
-
+        if (request.getServletPath().startsWith("/actuator/health")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
         String token =authHeader.substring(7);
 
         try {
