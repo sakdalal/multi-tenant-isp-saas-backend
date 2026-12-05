@@ -29,8 +29,8 @@ public class JwtFilter extends OncePerRequestFilter {
                                     HttpServletResponse response,
                                     FilterChain filterChain)
             throws ServletException, IOException {
-      
-       if (request.getServletPath().startsWith("/actuator/health")) {
+
+        if (request.getServletPath().startsWith("/actuator/health")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -49,7 +49,8 @@ public class JwtFilter extends OncePerRequestFilter {
             filterChain.doFilter(request,response);
             return;
         }
-       
+
+
         String token =authHeader.substring(7);
 
         try {
