@@ -12,3 +12,12 @@ src/main/resources/application.properties
 .env
 .env.*
 !.env.example
+
+# Database backups
+*.dump
+*.backup
+*.sql
+
+# Restore logs
+*restore*.txt
+
