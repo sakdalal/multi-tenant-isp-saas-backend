@@ -34,4 +34,17 @@ public interface ComplaintRepository extends JpaRepository<Complaint,Long> {
             Long companyId,
             ComplaintStatus status
     );
+
+    List<Complaint> findByAssignedEmployeeIdAndCompanyId(
+            Long employeeId,
+            Long companyId
+    );
+
+    Optional<Complaint> findByIdAndAssignedEmployeeIdAndCompanyId(
+            Long complaintId,
+            Long employeeId,
+            Long companyId
+    );
+
+
 }

@@ -20,6 +20,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -111,6 +113,7 @@ public class CustomerService {
             key="T(com.sak.wifi.config.TenantContext).getCompanyId()"
     )
     public void deleteCustomer(Long id){
+        requireAdmin();
         Long companyId= TenantContext.getCompanyId();
 
         Customer customer=customerRepository.findByIdAndCompanyId(id,companyId)
@@ -124,6 +127,8 @@ public class CustomerService {
             key="T(com.sak.wifi.config.TenantContext).getCompanyId()"
     )
     public CustomerResponseDTO updateCustomer(Long id, CustomerRequestDTO request){
+
+        requireAdmin();
 
         Long companyId= TenantContext.getCompanyId();
         Company company= companyRepository.findById(companyId)
@@ -184,6 +189,8 @@ public class CustomerService {
     )
     public CustomerResponseDTO uploadImage(Long id, MultipartFile file){
 
+        requireAdmin();
+
         Long companyId= TenantContext.getCompanyId();
 
         Customer customer= customerRepository.findByIdAndCompanyId(id,companyId)
@@ -225,6 +232,8 @@ public class CustomerService {
 
     public CustomerResponseDTO assignPlan(Long customerId, Long planId){
 
+        requireAdmin();
+
         Long companyId= TenantContext.getCompanyId();
 
         Customer customer= customerRepository.findByIdAndCompanyId(customerId,companyId)
@@ -255,6 +264,8 @@ public class CustomerService {
             key="T(com.sak.wifi.config.TenantContext).getCompanyId()"
     )
     public CustomerResponseDTO upgradePlan(Long customerId, Long planId){
+
+        requireAdmin();
 
         Long companyId= TenantContext.getCompanyId();
 
@@ -293,6 +304,8 @@ public class CustomerService {
             key="T(com.sak.wifi.config.TenantContext).getCompanyId()"
     )
     public CustomerResponseDTO downgradePlan(Long customerId, Long planId){
+
+        requireAdmin();
 
         Long companyId= TenantContext.getCompanyId();
 
@@ -337,6 +350,23 @@ public class CustomerService {
         }
 
         return dto;
+    }
+
+
+    private void requireAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication.getAuthorities().stream()
+                .noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Only administrators can perform this action"
+            );
+        }
     }
 
 }

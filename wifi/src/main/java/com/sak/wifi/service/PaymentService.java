@@ -12,6 +12,8 @@ import com.sak.wifi.repository.PaymentRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -28,15 +30,13 @@ public class PaymentService {
     @Transactional
     public PaymentResponseDTO payBill(Long billId,
                                       PaymentRequestDTO request){
-
+        requireAdmin();
         Long companyId= TenantContext.getCompanyId();
 
-        Bill bill= billRepository.findById(billId)
-                .orElseThrow(()->new ResourceNotFoundException("Bill not found"));
-
-        if(!bill.getCustomer().getCompany().getId().equals(companyId)){
-            throw new IllegalArgumentException("Bill does not belong to your company");
-        }
+        Bill bill = billRepository
+                .findByIdAndCustomerCompanyId(billId, companyId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Bill not found"));
 
         if(bill.getPaymentStatus()== PaymentStatus.PAID){
             throw new IllegalArgumentException("This Bill has Already been paid");
@@ -83,5 +83,21 @@ public class PaymentService {
                 );
 
         return modelMapper.map(payment, PaymentResponseDTO.class);
+    }
+
+    private void requireAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication.getAuthorities().stream()
+                .noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Only administrators can perform this action"
+            );
+        }
     }
 }

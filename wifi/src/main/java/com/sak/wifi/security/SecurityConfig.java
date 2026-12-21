@@ -8,6 +8,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -23,6 +24,7 @@ import java.util.List;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -60,30 +62,30 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/super-admin/**")
                         .hasRole("SUPER_ADMIN")
-                        .requestMatchers("/customer/**","/complaint/**")
-                        .hasRole("EMPLOYEE")
                         .requestMatchers("/profile/**","/payment/**")
                         .hasRole("CUSTOMER")
+                        .requestMatchers("/customer/**","/complaint/**")
+                        .hasRole("EMPLOYEE")
                         .requestMatchers("/test/**")
-                        .permitAll()
+                        .authenticated()
                         .requestMatchers("/customers/**")
-                        .permitAll()
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers("/bills/**")
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
+                        .requestMatchers("/payments/**")
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers("/company","/company/**")
                         .permitAll()
                         .requestMatchers("/plans/**")
                         .permitAll()
-                        .requestMatchers("/bills/**")
-                        .permitAll()
                         .requestMatchers("/complaints/**")
-                        .permitAll()
+                        .authenticated()
                         .requestMatchers("/notifications/**")
-                        .permitAll()
+                        .authenticated()
                         .requestMatchers("/dashboard/**")
-                        .permitAll()
+                        .hasAnyRole("ADMIN", "EMPLOYEE")
                         .requestMatchers("/employees/**")
-                        .permitAll()
-                        .requestMatchers("/payments/**")
-                        .permitAll()
+                        .hasRole("ADMIN")
                         .requestMatchers("/users/profile")
                         .authenticated()
                         .requestMatchers(

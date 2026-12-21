@@ -13,6 +13,8 @@ import com.sak.wifi.repository.PaymentRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -31,16 +33,16 @@ public class BillService {
 
     @Transactional
     public BillResponseDTO generateBill(Long customerId){
+        requireAdmin();
         Long companyId= TenantContext.getCompanyId();
-        Customer customer= customerRepository.findById(customerId)
-                .orElseThrow(()->new ResourceNotFoundException("No Customer found"));
-
+            Customer customer = customerRepository
+                .findByIdAndCompanyId(customerId, companyId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("No Customer found"));
         if(customer.getPlan()==null){
             throw new IllegalArgumentException("The customer has no assigned plan");
         }
-        if (!customer.getCompany().getId().equals(companyId)) {
-            throw new IllegalArgumentException("Customer does not belong to your company");
-        }
+
 
         Plan plan =customer.getPlan();
         Bill bill=new Bill();
@@ -66,21 +68,18 @@ public class BillService {
                 .toList();
     }
 
-    public List<BillResponseDTO> getBillsByCustomer(Long customerID){
+    public List<BillResponseDTO> getBillsByCustomer(Long customerId) {
 
-        Long companyId= TenantContext.getCompanyId();
+        Long companyId = TenantContext.getCompanyId();
 
-        Customer customer= customerRepository.findById(customerID)
-                .orElseThrow(()->
+        customerRepository.findByIdAndCompanyId(customerId, companyId)
+                .orElseThrow(() ->
                         new ResourceNotFoundException("Customer not found"));
 
-        if(!customer.getCompany().getId().equals(companyId)){
-            throw new IllegalArgumentException("Customer does not belong to your company");
-        }
-
-        return billRepository.findByCustomerId(customerID)
+        return billRepository
+                .findByCustomerIdAndCustomerCompanyId(customerId, companyId)
                 .stream()
-                .map(bill -> modelMapper.map(bill,BillResponseDTO.class))
+                .map(bill -> modelMapper.map(bill, BillResponseDTO.class))
                 .toList();
     }
 
@@ -94,6 +93,9 @@ public class BillService {
         String billingMonth= YearMonth.now().toString();
 
         for(Customer customer:customers){
+            if (customer.getPlan() == null) {
+                continue;
+            }
             boolean exists=billRepository.existsByCustomerIdAndBillingMonth(customer.getId(),billingMonth);
 
             if(exists)
@@ -112,6 +114,22 @@ public class BillService {
             billRepository.save(bill);
         }
 
+    }
+
+    private void requireAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || authentication.getAuthorities().stream()
+                .noneMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))) {
+
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Only administrators can perform this action"
+            );
+        }
     }
 
 

@@ -60,13 +60,15 @@ public class JwtFilter extends OncePerRequestFilter {
             System.out.println("JWT email: " + email);
 
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+            CustomUserPrincipal principal =
+                    (CustomUserPrincipal) userDetails;
 
             if (jwtService.isTokenValid(token, userDetails)) {
                 UsernamePasswordAuthenticationToken authentication =
                         new UsernamePasswordAuthenticationToken(
-                                userDetails,
+                                principal,
                                 null,
-                                userDetails
+                                principal
                                         .getAuthorities()
                         );
                 SecurityContextHolder

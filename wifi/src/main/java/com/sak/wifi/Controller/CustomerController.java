@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
@@ -26,6 +27,7 @@ public class CustomerController {
 
     private final CustomerService customerService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     @Operation(
             summary = "Create Customer",
@@ -40,7 +42,7 @@ public class CustomerController {
             );
     }
 
-
+    @PreAuthorize("hasRole('ADMIN','EMPLOYEE')")
     @GetMapping("/{id}")
     @Operation(
             summary = "Get Customer using Id",
@@ -55,6 +57,7 @@ public class CustomerController {
     }
 
 
+    @PreAuthorize("hasRole('ADMIN','EMPLOYEE')")
     @GetMapping
     @Operation(
             summary = "Get All Customer ",
@@ -72,6 +75,7 @@ public class CustomerController {
     }
 
 
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     @Operation(
             summary = "Delete Customer using Id",
@@ -83,6 +87,7 @@ public class CustomerController {
         return ResponseEntity.ok("Customer deleted");
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     @Operation(
             summary = "Update Customer using Id",
@@ -96,6 +101,8 @@ public class CustomerController {
         return ResponseEntity.ok(customerService.updateCustomer(id,request));
     }
 
+
+    @PreAuthorize("hasRole('ADMIN','EMPLOYEE')")
     @GetMapping("/search")
     @Operation(
             summary = "Search Customer",
@@ -109,6 +116,7 @@ public class CustomerController {
         );
     }
 
+    @PreAuthorize("hasRole('ADMIN','EMPLOYEE')")
     @GetMapping("/find")
     @Operation(
             summary = "Find Customer using Status",
@@ -123,6 +131,8 @@ public class CustomerController {
         );
     }
 
+
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping(
             value="/{id}/upload-image",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -139,7 +149,7 @@ public class CustomerController {
         return customerService.uploadImage(id,file);
     }
 
-
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{customerId}/assign-plan/{planId}")
     @Operation(
             summary = "Assign Plan",
@@ -154,6 +164,7 @@ public class CustomerController {
 
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{customerId}/upgrade-plan/{planId}")
     @Operation(
             summary = "Upgrade Plan",
@@ -168,6 +179,7 @@ public class CustomerController {
 
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{customerId}/downgrade-plan/{planId}")
     @Operation(
             summary = "Downgrade Plan",
