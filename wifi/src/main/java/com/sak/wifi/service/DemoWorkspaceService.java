@@ -28,8 +28,8 @@ public class DemoWorkspaceService {
     private final ActivityLogRepository activityLogRepository;
 
     // Original demo companies — protected source data
-    private static final Long SOURCE_EMPLOYEE_COMPANY_ID = 1L;
-    private static final Long SOURCE_ADMIN_COMPANY_ID = 2L;
+    private static final Long SOURCE_EMPLOYEE_COMPANY_ID = 38L;
+    private static final Long SOURCE_ADMIN_COMPANY_ID = 39L;
 
     private static final int WORKSPACE_EXPIRY_HOURS = 24;
 
