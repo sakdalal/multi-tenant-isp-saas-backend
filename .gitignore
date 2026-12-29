@@ -1,0 +1,4 @@
+
+# Local database backups
+*.dump
+restore-log.txt
