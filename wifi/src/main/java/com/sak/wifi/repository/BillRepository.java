@@ -31,4 +31,6 @@ public interface BillRepository extends JpaRepository<Bill,Long> {
             String billingMonth
     );
 
+    List<Bill> findByCustomerCompanyDemoWorkspaceId(Long workspaceId);
+
 }

@@ -15,4 +15,11 @@ public interface PaymentRepository extends JpaRepository<Payment,Long> {
             Long companyId
     );
 
+    List<Payment> findByCompanyDemoWorkspaceId(Long workspaceId);
+
+    Optional<Payment> findByIdAndCompanyDemoWorkspaceId(
+            Long paymentId,
+            Long workspaceId
+    );
+
 }

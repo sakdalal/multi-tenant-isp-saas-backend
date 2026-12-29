@@ -27,6 +27,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final EmailService emailService;
+    private final DemoWorkspaceService demoWorkspaceService;
 
     @Transactional
     public void registerUser(RegisterUserRequest request){
@@ -67,6 +68,72 @@ public class AuthService {
                 user.getEmail(),token
         );
     }
+
+
+
+    @Transactional
+    public LoginResponse demoLogin(Role requestedRole) {
+
+        if (requestedRole != Role.ADMIN
+                && requestedRole != Role.EMPLOYEE) {
+            throw new RuntimeException("Invalid demo role");
+        }
+
+        // Create a fresh isolated workspace for this visitor.
+        DemoWorkspace workspace =
+                demoWorkspaceService.createWorkspace();
+
+        // Find the companies copied into this workspace.
+        var companies =
+                companyRepository.findByDemoWorkspaceId(workspace.getId());
+
+        User demoUser = null;
+
+        // Find the copied account for the requested role.
+        for (Company company : companies) {
+
+            var users = userRepository.findByCompanyId(company.getId());
+
+            for (User user : users) {
+
+                if (user.getRole() == requestedRole) {
+                    demoUser = user;
+                    break;
+                }
+            }
+
+            if (demoUser != null) {
+                break;
+            }
+        }
+
+        if (demoUser == null) {
+            throw new RuntimeException(
+                    "Demo account not found for " + requestedRole
+            );
+        }
+
+        if (demoUser.getStatus() != AccountStatus.ACTIVE) {
+            throw new RuntimeException(
+                    "Demo account is not active"
+            );
+        }
+
+        // Generate tokens without asking for a password.
+        String accessToken =
+                jwtService.generateAccessToken(demoUser);
+
+        RefreshToken refreshToken =
+                refreshTokenService.createRefreshToken(demoUser);
+
+        return LoginResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken.getToken())
+                .companyId(demoUser.getCompany().getId())
+                .role(demoUser.getRole())
+                .build();
+    }
+
 
     public LoginResponse login(LoginRequest request) {
 
@@ -113,6 +180,25 @@ public class AuthService {
         refreshTokenService.verifyExpiration(refreshToken1);
 
         User user= refreshToken1.getUser();
+
+        Company company = user.getCompany();
+
+        if (company != null && company.getDemoWorkspace() != null) {
+
+            DemoWorkspace workspace = company.getDemoWorkspace();
+
+            if (!workspace.isActive()
+                    || workspace.getExpiresAt() == null
+                    || !workspace.getExpiresAt().isAfter(
+                    java.time.LocalDateTime.now())) {
+
+                refreshTokenService.deleteByUser(user);
+
+                throw new RuntimeException(
+                        "Demo workspace expired. Please start a new demo session."
+                );
+            }
+        }
 
         if (user.getStatus()
                 != AccountStatus.ACTIVE) {
@@ -238,9 +324,24 @@ public class AuthService {
         userRepository.save(user);
     }
 
-    public void logout(User user){
+    @Transactional
+    public void logout(User user) {
 
+        if (user == null) {
+            return;
+        }
+
+        Long companyId = user.getCompany() != null
+                ? user.getCompany().getId()
+                : null;
+
+        // Delete the current user's refresh token.
         refreshTokenService.deleteByUser(user);
+
+        // Delete the complete demo workspace, if applicable.
+        if (companyId != null) {
+            demoWorkspaceService.deleteWorkspaceForCompany(companyId);
+        }
     }
 
     @Transactional
@@ -281,5 +382,7 @@ public class AuthService {
         userRepository.save(user);
 
     }
+
+
 
 }

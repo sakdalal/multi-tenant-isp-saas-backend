@@ -27,5 +27,12 @@ public interface EmployeeRepository extends JpaRepository<Employee,Long> {
             Long companyId
     );
 
+    List<Employee> findByCompanyDemoWorkspaceId(Long workspaceId);
+
+    Optional<Employee> findByIdAndCompanyDemoWorkspaceId(
+            Long employeeId,
+            Long workspaceId
+    );
+
 
 }

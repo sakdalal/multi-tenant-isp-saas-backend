@@ -36,6 +36,11 @@ public class Company {
     @Column(nullable = false,updatable = false)
     private LocalDateTime createdAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "demo_workspace_id")
+    @JsonIgnore
+    private DemoWorkspace demoWorkspace;
+
     @PrePersist
     public void prePersist() {
         createdAt = LocalDateTime.now();

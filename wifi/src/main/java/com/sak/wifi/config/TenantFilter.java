@@ -1,5 +1,7 @@
 package com.sak.wifi.config;
 
+import com.sak.wifi.entity.Company;
+import com.sak.wifi.repository.CompanyRepository;
 import com.sak.wifi.security.CustomUserPrincipal;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -11,9 +13,16 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Optional;
 
 @Component
 public class TenantFilter extends OncePerRequestFilter {
+
+    private final CompanyRepository companyRepository;
+
+    public TenantFilter(CompanyRepository companyRepository) {
+        this.companyRepository = companyRepository;
+    }
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -21,9 +30,14 @@ public class TenantFilter extends OncePerRequestFilter {
         String path = request.getServletPath();
         System.out.println("TenantFilter path: " + path);
 
+        if (request.getRequestURI().equals("/demo/workspace")) {
+            return true;
+        }
+
         return path.startsWith("/swagger-ui")
                 || path.startsWith("/v3/api-docs")
                 || path.startsWith("/auth/")
+                || path.startsWith("/demo/login/")
                 || path.equals("/company")
                 || path.equals("/actuator/health")
                 || path.startsWith("/actuator/health/");
@@ -127,6 +141,39 @@ public class TenantFilter extends OncePerRequestFilter {
                         "You are not authorized to access this company"
                 );
                 return;
+            }
+
+            // 6A. Validate demo workspace expiry
+            Optional<Company> companyOptional =
+                    companyRepository.findById(authorizedCompanyId);
+
+            Company company = companyRepository
+                    .findByIdWithDemoWorkspace(authorizedCompanyId)
+                    .orElse(null);
+
+            if (company == null) {
+                response.sendError(
+                        HttpServletResponse.SC_FORBIDDEN,
+                        "Company not found"
+                );
+                return;
+            }
+
+            if (company.getDemoWorkspace() != null) {
+
+                var workspace = company.getDemoWorkspace();
+
+                if (!workspace.isActive()
+                        || workspace.getExpiresAt() == null
+                        || !workspace.getExpiresAt().isAfter(
+                        java.time.LocalDateTime.now())) {
+
+                    response.sendError(
+                            HttpServletResponse.SC_UNAUTHORIZED,
+                            "Demo workspace expired. Please start a new demo session."
+                    );
+                    return;
+                }
             }
 
             // 7. Set verified company ID

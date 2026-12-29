@@ -42,7 +42,7 @@ public class CustomerController {
             );
     }
 
-    @PreAuthorize("hasRole('ADMIN','EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN','EMPLOYEE')")
     @GetMapping("/{id}")
     @Operation(
             summary = "Get Customer using Id",
@@ -57,7 +57,7 @@ public class CustomerController {
     }
 
 
-    @PreAuthorize("hasRole('ADMIN','EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN','EMPLOYEE')")
     @GetMapping
     @Operation(
             summary = "Get All Customer ",
@@ -102,7 +102,7 @@ public class CustomerController {
     }
 
 
-    @PreAuthorize("hasRole('ADMIN','EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN','EMPLOYEE')")
     @GetMapping("/search")
     @Operation(
             summary = "Search Customer",
@@ -116,7 +116,7 @@ public class CustomerController {
         );
     }
 
-    @PreAuthorize("hasRole('ADMIN','EMPLOYEE')")
+    @PreAuthorize("hasAnyRole('ADMIN','EMPLOYEE')")
     @GetMapping("/find")
     @Operation(
             summary = "Find Customer using Status",
