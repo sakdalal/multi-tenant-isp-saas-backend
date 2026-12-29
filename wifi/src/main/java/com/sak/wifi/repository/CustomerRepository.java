@@ -27,4 +27,11 @@ public interface CustomerRepository extends JpaRepository<Customer,Long> {
     List<Customer> findByStatusAndCompanyId(CustomerStatus status,
                                             Long companyId);
 
+    List<Customer> findByCompanyDemoWorkspaceId(Long workspaceId);
+
+    Optional<Customer> findByIdAndCompanyDemoWorkspaceId(
+            Long customerId,
+            Long workspaceId
+    );
+
 }

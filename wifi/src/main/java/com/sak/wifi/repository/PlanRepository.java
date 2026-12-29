@@ -19,4 +19,10 @@ public interface PlanRepository extends JpaRepository<Plan,Long> {
             Long companyId
     );
 
+    List<Plan> findByCompanyDemoWorkspaceId(Long workspaceId);
+
+    Optional<Plan> findByIdAndCompanyDemoWorkspaceId(
+            Long planId,
+            Long workspaceId
+    );
 }

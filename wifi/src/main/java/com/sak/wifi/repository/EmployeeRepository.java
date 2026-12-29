@@ -15,4 +15,24 @@ public interface EmployeeRepository extends JpaRepository<Employee,Long> {
 
     boolean existsByEmailAndCompanyId(String email, Long companyId);
 
+    Optional<Employee> findByUserId(Long userId);
+
+    Optional<Employee> findByUserIdAndCompanyId(
+            Long userId,
+            Long companyId
+    );
+
+    Optional<Employee> findByUser_EmailAndCompanyId(
+            String email,
+            Long companyId
+    );
+
+    List<Employee> findByCompanyDemoWorkspaceId(Long workspaceId);
+
+    Optional<Employee> findByIdAndCompanyDemoWorkspaceId(
+            Long employeeId,
+            Long workspaceId
+    );
+
+
 }

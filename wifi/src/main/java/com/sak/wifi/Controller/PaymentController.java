@@ -5,6 +5,7 @@ import com.sak.wifi.dto.PaymentResponseDTO;
 import com.sak.wifi.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,11 +17,13 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @GetMapping
     public ResponseEntity<List<PaymentResponseDTO>> getAllPayments(){
         return ResponseEntity.ok(paymentService.getAllPayments());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @GetMapping("/{id}")
     public ResponseEntity<PaymentResponseDTO> getPayment(
             @PathVariable Long id
@@ -28,6 +31,7 @@ public class PaymentController {
         return ResponseEntity.ok(paymentService.getPayment(id));
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/bill/{billId}")
     public ResponseEntity<PaymentResponseDTO> payBill(
             @PathVariable Long billId,

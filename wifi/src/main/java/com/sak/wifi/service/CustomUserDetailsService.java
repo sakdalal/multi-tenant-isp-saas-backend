@@ -2,6 +2,7 @@ package com.sak.wifi.service;
 
 import com.sak.wifi.entity.User;
 import com.sak.wifi.repository.UserRepository;
+import com.sak.wifi.security.CustomUserPrincipal;
 import lombok.AllArgsConstructor;
 import lombok.NonNull;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,19 +17,13 @@ public class CustomUserDetailsService implements UserDetailsService {
     private final UserRepository userRepository;
 
     @Override
-    @NonNull
-    public UserDetails loadUserByUsername(@NonNull String email){
+    public UserDetails loadUserByUsername(String email) {
 
-        User user= userRepository.findByEmail(email)
-                .orElseThrow(()->
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
                         new UsernameNotFoundException("User not found"));
 
-        return org.springframework.security.core.userdetails.User
-                .builder()
-                .username(user.getEmail())
-                .password(user.getPassword())
-                .roles(user.getRole().name())
-                .build();
-
+        return new CustomUserPrincipal(user);
     }
+
 }

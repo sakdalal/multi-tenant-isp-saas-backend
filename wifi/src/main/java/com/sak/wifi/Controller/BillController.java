@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -20,6 +21,7 @@ public class BillController {
     private final BillService billService;
     private final InvoiceService invoiceService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/generate/{customerId}")
     public ResponseEntity<BillResponseDTO> generateBill(
             @PathVariable Long customerId
@@ -27,6 +29,7 @@ public class BillController {
         return ResponseEntity.ok(billService.generateBill(customerId));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @GetMapping
     public ResponseEntity<List<BillResponseDTO>> getAllBills(
 
@@ -34,6 +37,7 @@ public class BillController {
         return ResponseEntity.ok(billService.getAllBills());
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @GetMapping("/customer/{id}")
     public ResponseEntity<List<BillResponseDTO>> getBillsByCustomer(
             @PathVariable Long id
@@ -41,6 +45,7 @@ public class BillController {
         return ResponseEntity.ok(billService.getBillsByCustomer(id));
     }
 
+    @PreAuthorize("hasAnyRole('ADMIN', 'EMPLOYEE')")
     @GetMapping("/{id}/invoice")
     public ResponseEntity<byte[]> downloadInvoice(
             @PathVariable Long id

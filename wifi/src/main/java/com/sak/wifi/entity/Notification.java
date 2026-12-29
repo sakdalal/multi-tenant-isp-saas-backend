@@ -1,5 +1,6 @@
 package com.sak.wifi.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -29,5 +30,10 @@ public class Notification {
     public void onCreate(){
         createdAt=LocalDateTime.now();
     }
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "demo_workspace_id")
+    @JsonIgnore
+    private DemoWorkspace demoWorkspace;
 
 }
